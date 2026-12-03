@@ -1,6 +1,6 @@
 # comtypes_min
 
-`comtypes_min` is a simplified and reduced version of the [comtypes](https://pypi.org/project/comtypes/) package that is easier to integrate into (frozen) standalone desktop applications for Windows. It was mainly created as companion of the [WinApp](https://github.com/59de44955ebd/winapp) GUI toolkit and the [webview2](https://github.com/59de44955ebd/webview2-for-python) package.
+`comtypes_min` is a simplified and reduced version of the [comtypes](https://pypi.org/project/comtypes/) Python package that is easier to integrate into (frozen) standalone desktop applications for Windows. It was mainly created as accompanying package for the [WinApp](https://github.com/59de44955ebd/winapp) GUI toolkit and the [webview2](https://github.com/59de44955ebd/webview2-for-python) package.
 
 ## Example
 
