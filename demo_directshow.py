@@ -11,9 +11,9 @@ main = MainWin(
     class_style = 0
 )
 
-filter_graph = CoCreateInstance(GUID(CLSID_FilterGraph), IFilterGraph, clsctx = CLSCTX_INPROC_SERVER)
+filter_graph = CoCreateInstance(GUID(CLSID_FilterGraph), IFilterGraph)
 graph_builder = filter_graph.QueryInterface(IGraphBuilder)
-graph_builder.RenderFile(os.path.join(os.path.dirname(__file__), 'resources', 'big_buck_bunny_480p.avi'), None)
+graph_builder.RenderFile(os.path.join(os.path.dirname(__file__), 'resources', 'bbb.avi'), None)
 
 media_control = filter_graph.QueryInterface(IMediaControl)
 
