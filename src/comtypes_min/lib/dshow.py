@@ -30,6 +30,10 @@ VMR_ASPECT_RATIO_MODE = DWORD
 
 REFERENCE_TIME = c_longlong
 
+########################################
+# INTERFACES
+########################################
+
 class IMediaFilter(IPersist):
     _case_insensitive_ = True
     _iid_ = GUID('{56A86899-0AD4-11CE-B03A-0020AF0BA770}')
@@ -48,6 +52,21 @@ class IFilterGraph(IUnknown):
 class IGraphBuilder(IFilterGraph):
     _case_insensitive_ = True
     _iid_ = GUID('{56A868A9-0AD4-11CE-B03A-0020AF0BA770}')
+    _idlflags_ = []
+
+class IEnumFilters(IUnknown):
+    _case_insensitive_ = True
+    _iid_ = GUID('{56A86893-0AD4-11CE-B03A-0020AF0BA770}')
+    _idlflags_ = []
+
+class IEnumMediaTypes(IUnknown):
+    _case_insensitive_ = True
+    _iid_ = GUID('{89C31040-846B-11CE-97D3-00AA0055595A}')
+    _idlflags_ = []
+
+class IEnumPins(IUnknown):
+    _case_insensitive_ = True
+    _iid_ = GUID('{56A86892-0AD4-11CE-B03A-0020AF0BA770}')
     _idlflags_ = []
 
 class IMediaControl(IDispatch):
@@ -69,53 +88,6 @@ class IVideoWindow(IDispatch):
     _case_insensitive_ = True
     _iid_ = GUID('{56A868B4-0AD4-11CE-B03A-0020AF0BA770}')
     _idlflags_ = ['dual', 'oleautomation']
-
-class IEnumFilters(IUnknown):
-    _case_insensitive_ = True
-    _iid_ = GUID('{56A86893-0AD4-11CE-B03A-0020AF0BA770}')
-    _idlflags_ = []
-
-class IEnumMediaTypes(IUnknown):
-    _case_insensitive_ = True
-    _iid_ = GUID('{89C31040-846B-11CE-97D3-00AA0055595A}')
-    _idlflags_ = []
-    def __iter__(self):
-        return self
-
-    def next(self):
-        item, fetched = self.Next(1)
-        if fetched:
-            return item
-        raise StopIteration
-
-    def __getitem__(self, index):
-        self.Reset()
-        self.Skip(index)
-        item, fetched = self.Next(1)
-        if fetched:
-            return item
-        raise IndexError(index)
-
-class IEnumPins(IUnknown):
-    _case_insensitive_ = True
-    _iid_ = GUID('{56A86892-0AD4-11CE-B03A-0020AF0BA770}')
-    _idlflags_ = []
-    def __iter__(self):
-        return self
-
-    def next(self):
-        item, fetched = self.Next(1)
-        if fetched:
-            return item
-        raise StopIteration
-
-    def __getitem__(self, index):
-        self.Reset()
-        self.Skip(index)
-        item, fetched = self.Next(1)
-        if fetched:
-            return item
-        raise IndexError(index)
 
 class IVMRAspectRatioControl(IUnknown):
     _case_insensitive_ = True
@@ -196,6 +168,30 @@ IEnumFilters._methods_ = [
               ( ['out'], POINTER(POINTER(IEnumFilters)), 'ppenum' )),
 ]
 
+IEnumMediaTypes._methods_ = [
+    COMMETHOD([], HRESULT, 'Next',
+              ( ['in'], c_ulong, 'cMediaTypes' ),
+              ( ['out'], POINTER(POINTER(AMMediaType)), 'ppMediaTypes' ),
+              ( ['out'], POINTER(c_ulong), 'pcFetched' )),
+    COMMETHOD([], HRESULT, 'Skip',
+              ( ['in'], c_ulong, 'cMediaTypes' )),
+    COMMETHOD([], HRESULT, 'Reset'),
+    COMMETHOD([], HRESULT, 'Clone',
+              ( ['out'], POINTER(POINTER(IEnumMediaTypes)), 'ppenum' )),
+]
+
+IEnumPins._methods_ = [
+    COMMETHOD([], HRESULT, 'Next',
+              ( ['in'], c_ulong, 'cPins' ),
+              ( ['out'], POINTER(POINTER(IPin)), 'ppPins' ),
+              ( ['out'], POINTER(c_ulong), 'pcFetched' )),
+    COMMETHOD([], HRESULT, 'Skip',
+              ( ['in'], c_ulong, 'cPins' )),
+    COMMETHOD([], HRESULT, 'Reset'),
+    COMMETHOD([], HRESULT, 'Clone',
+              ( ['out', 'retval'], POINTER(POINTER(IEnumPins)), 'ppenum' )),
+]
+
 IFilterGraph._methods_ = [
     COMMETHOD([], HRESULT, 'AddFilter',
               ( ['in'], POINTER(IBaseFilter), 'pFilter' ),
@@ -238,22 +234,22 @@ IGraphBuilder._methods_ = [
 ]
 
 IMediaControl._methods_ = [
-    COMMETHOD([dispid(1610743808)], HRESULT, 'Run'),
-    COMMETHOD([dispid(1610743809)], HRESULT, 'Pause'),
-    COMMETHOD([dispid(1610743810)], HRESULT, 'Stop'),
-    COMMETHOD([dispid(1610743811)], HRESULT, 'GetState',
+    COMMETHOD([], HRESULT, 'Run'),
+    COMMETHOD([], HRESULT, 'Pause'),
+    COMMETHOD([], HRESULT, 'Stop'),
+    COMMETHOD([], HRESULT, 'GetState',
               ( ['in'], c_int, 'msTimeout' ),
               ( ['out'], POINTER(c_int), 'pfs' )),
-    COMMETHOD([dispid(1610743812)], HRESULT, 'RenderFile',
+    COMMETHOD([], HRESULT, 'RenderFile',
               ( ['in'], BSTR, 'strFilename' )),
-    COMMETHOD([dispid(1610743813)], HRESULT, 'AddSourceFilter',
+    COMMETHOD([], HRESULT, 'AddSourceFilter',
               ( ['in'], BSTR, 'strFilename' ),
               ( ['out'], POINTER(POINTER(IDispatch)), 'ppUnk' )),
-    COMMETHOD([dispid(1610743814), 'propget'], HRESULT, 'FilterCollection',
+    COMMETHOD(['propget'], HRESULT, 'FilterCollection',
               ( ['out', 'retval'], POINTER(POINTER(IDispatch)), 'ppUnk' )),
-    COMMETHOD([dispid(1610743815), 'propget'], HRESULT, 'RegFilterCollection',
+    COMMETHOD(['propget'], HRESULT, 'RegFilterCollection',
               ( ['out', 'retval'], POINTER(POINTER(IDispatch)), 'ppUnk' )),
-    COMMETHOD([dispid(1610743816)], HRESULT, 'StopWhenReady'),
+    COMMETHOD([], HRESULT, 'StopWhenReady'),
 ]
 
 IMediaFilter._methods_ = [
@@ -322,97 +318,97 @@ IReferenceClock._methods_ = [
 ]
 
 IVideoWindow._methods_ = [
-    COMMETHOD([dispid(1610743808), 'propput'], HRESULT, 'Caption',
+    COMMETHOD(['propput'], HRESULT, 'Caption',
               ( ['in'], BSTR, 'strCaption' )),
-    COMMETHOD([dispid(1610743808), 'propget'], HRESULT, 'Caption',
+    COMMETHOD(['propget'], HRESULT, 'Caption',
               ( ['out', 'retval'], POINTER(BSTR), 'strCaption' )),
-    COMMETHOD([dispid(1610743810), 'propput'], HRESULT, 'WindowStyle',
+    COMMETHOD(['propput'], HRESULT, 'WindowStyle',
               ( ['in'], c_int, 'WindowStyle' )),
-    COMMETHOD([dispid(1610743810), 'propget'], HRESULT, 'WindowStyle',
+    COMMETHOD(['propget'], HRESULT, 'WindowStyle',
               ( ['out', 'retval'], POINTER(c_int), 'WindowStyle' )),
-    COMMETHOD([dispid(1610743812), 'propput'], HRESULT, 'WindowStyleEx',
+    COMMETHOD(['propput'], HRESULT, 'WindowStyleEx',
               ( ['in'], c_int, 'WindowStyleEx' )),
-    COMMETHOD([dispid(1610743812), 'propget'], HRESULT, 'WindowStyleEx',
+    COMMETHOD(['propget'], HRESULT, 'WindowStyleEx',
               ( ['out', 'retval'], POINTER(c_int), 'WindowStyleEx' )),
-    COMMETHOD([dispid(1610743814), 'propput'], HRESULT, 'AutoShow',
+    COMMETHOD(['propput'], HRESULT, 'AutoShow',
               ( ['in'], c_int, 'AutoShow' )),
-    COMMETHOD([dispid(1610743814), 'propget'], HRESULT, 'AutoShow',
+    COMMETHOD(['propget'], HRESULT, 'AutoShow',
               ( ['out', 'retval'], POINTER(c_int), 'AutoShow' )),
-    COMMETHOD([dispid(1610743816), 'propput'], HRESULT, 'WindowState',
+    COMMETHOD(['propput'], HRESULT, 'WindowState',
               ( ['in'], c_int, 'WindowState' )),
-    COMMETHOD([dispid(1610743816), 'propget'], HRESULT, 'WindowState',
+    COMMETHOD(['propget'], HRESULT, 'WindowState',
               ( ['out', 'retval'], POINTER(c_int), 'WindowState' )),
-    COMMETHOD([dispid(1610743818), 'propput'], HRESULT, 'BackgroundPalette',
+    COMMETHOD(['propput'], HRESULT, 'BackgroundPalette',
               ( ['in'], c_int, 'pBackgroundPalette' )),
-    COMMETHOD([dispid(1610743818), 'propget'], HRESULT, 'BackgroundPalette',
+    COMMETHOD(['propget'], HRESULT, 'BackgroundPalette',
               ( ['out', 'retval'], POINTER(c_int), 'pBackgroundPalette' )),
-    COMMETHOD([dispid(1610743820), 'propput'], HRESULT, 'Visible',
+    COMMETHOD(['propput'], HRESULT, 'Visible',
               ( ['in'], c_int, 'pVisible' )),
-    COMMETHOD([dispid(1610743820), 'propget'], HRESULT, 'Visible',
+    COMMETHOD(['propget'], HRESULT, 'Visible',
               ( ['out', 'retval'], POINTER(c_int), 'pVisible' )),
-    COMMETHOD([dispid(1610743822), 'propput'], HRESULT, 'Left',
+    COMMETHOD(['propput'], HRESULT, 'Left',
               ( ['in'], c_int, 'pLeft' )),
-    COMMETHOD([dispid(1610743822), 'propget'], HRESULT, 'Left',
+    COMMETHOD(['propget'], HRESULT, 'Left',
               ( ['out', 'retval'], POINTER(c_int), 'pLeft' )),
-    COMMETHOD([dispid(1610743824), 'propput'], HRESULT, 'Width',
+    COMMETHOD(['propput'], HRESULT, 'Width',
               ( ['in'], c_int, 'pWidth' )),
-    COMMETHOD([dispid(1610743824), 'propget'], HRESULT, 'Width',
+    COMMETHOD(['propget'], HRESULT, 'Width',
               ( ['out', 'retval'], POINTER(c_int), 'pWidth' )),
-    COMMETHOD([dispid(1610743826), 'propput'], HRESULT, 'Top',
+    COMMETHOD(['propput'], HRESULT, 'Top',
               ( ['in'], c_int, 'pTop' )),
-    COMMETHOD([dispid(1610743826), 'propget'], HRESULT, 'Top',
+    COMMETHOD(['propget'], HRESULT, 'Top',
               ( ['out', 'retval'], POINTER(c_int), 'pTop' )),
-    COMMETHOD([dispid(1610743828), 'propput'], HRESULT, 'Height',
+    COMMETHOD(['propput'], HRESULT, 'Height',
               ( ['in'], c_int, 'pHeight' )),
-    COMMETHOD([dispid(1610743828), 'propget'], HRESULT, 'Height',
+    COMMETHOD(['propget'], HRESULT, 'Height',
               ( ['out', 'retval'], POINTER(c_int), 'pHeight' )),
-    COMMETHOD([dispid(1610743830), 'propput'], HRESULT, 'Owner',
+    COMMETHOD(['propput'], HRESULT, 'Owner',
               ( ['in'], LONG_PTR, 'Owner' )),
-    COMMETHOD([dispid(1610743830), 'propget'], HRESULT, 'Owner',
+    COMMETHOD(['propget'], HRESULT, 'Owner',
               ( ['out', 'retval'], POINTER(LONG_PTR), 'Owner' )),
-    COMMETHOD([dispid(1610743832), 'propput'], HRESULT, 'MessageDrain',
+    COMMETHOD(['propput'], HRESULT, 'MessageDrain',
               ( ['in'], LONG_PTR, 'Drain' )),
-    COMMETHOD([dispid(1610743832), 'propget'], HRESULT, 'MessageDrain',
+    COMMETHOD(['propget'], HRESULT, 'MessageDrain',
               ( ['out', 'retval'], POINTER(LONG_PTR), 'Drain' )),
-    COMMETHOD([dispid(1610743834), 'propget'], HRESULT, 'BorderColor',
+    COMMETHOD(['propget'], HRESULT, 'BorderColor',
               ( ['out', 'retval'], POINTER(c_int), 'Color' )),
-    COMMETHOD([dispid(1610743834), 'propput'], HRESULT, 'BorderColor',
+    COMMETHOD(['propput'], HRESULT, 'BorderColor',
               ( ['in'], c_int, 'Color' )),
-    COMMETHOD([dispid(1610743836), 'propget'], HRESULT, 'FullScreenMode',
+    COMMETHOD(['propget'], HRESULT, 'FullScreenMode',
               ( ['out', 'retval'], POINTER(c_int), 'FullScreenMode' )),
-    COMMETHOD([dispid(1610743836), 'propput'], HRESULT, 'FullScreenMode',
+    COMMETHOD(['propput'], HRESULT, 'FullScreenMode',
               ( ['in'], c_int, 'FullScreenMode' )),
-    COMMETHOD([dispid(1610743838)], HRESULT, 'SetWindowForeground',
+    COMMETHOD([], HRESULT, 'SetWindowForeground',
               ( ['in'], c_int, 'Focus' )),
-    COMMETHOD([dispid(1610743839)], HRESULT, 'NotifyOwnerMessage',
+    COMMETHOD([], HRESULT, 'NotifyOwnerMessage',
               ( ['in'], LONG_PTR, 'hwnd' ),
               ( ['in'], c_int, 'uMsg' ),
               ( ['in'], LONG_PTR, 'wParam' ),
               ( ['in'], LONG_PTR, 'lParam' )),
-    COMMETHOD([dispid(1610743840)], HRESULT, 'SetWindowPosition',
+    COMMETHOD([], HRESULT, 'SetWindowPosition',
               ( ['in'], c_int, 'Left' ),
               ( ['in'], c_int, 'Top' ),
               ( ['in'], c_int, 'Width' ),
               ( ['in'], c_int, 'Height' )),
-    COMMETHOD([dispid(1610743841)], HRESULT, 'GetWindowPosition',
+    COMMETHOD([], HRESULT, 'GetWindowPosition',
               ( ['out'], POINTER(c_int), 'pLeft' ),
               ( ['out'], POINTER(c_int), 'pTop' ),
               ( ['out'], POINTER(c_int), 'pWidth' ),
               ( ['out'], POINTER(c_int), 'pHeight' )),
-    COMMETHOD([dispid(1610743842)], HRESULT, 'GetMinIdealImageSize',
+    COMMETHOD([], HRESULT, 'GetMinIdealImageSize',
               ( ['out'], POINTER(c_int), 'pWidth' ),
               ( ['out'], POINTER(c_int), 'pHeight' )),
-    COMMETHOD([dispid(1610743843)], HRESULT, 'GetMaxIdealImageSize',
+    COMMETHOD([], HRESULT, 'GetMaxIdealImageSize',
               ( ['out'], POINTER(c_int), 'pWidth' ),
               ( ['out'], POINTER(c_int), 'pHeight' )),
-    COMMETHOD([dispid(1610743844)], HRESULT, 'GetRestorePosition',
+    COMMETHOD([], HRESULT, 'GetRestorePosition',
               ( ['out'], POINTER(c_int), 'pLeft' ),
               ( ['out'], POINTER(c_int), 'pTop' ),
               ( ['out'], POINTER(c_int), 'pWidth' ),
               ( ['out'], POINTER(c_int), 'pHeight' )),
-    COMMETHOD([dispid(1610743845)], HRESULT, 'HideCursor',
+    COMMETHOD([], HRESULT, 'HideCursor',
               ( ['in'], c_int, 'HideCursor' )),
-    COMMETHOD([dispid(1610743846)], HRESULT, 'IsCursorHidden',
+    COMMETHOD([], HRESULT, 'IsCursorHidden',
               ( ['out'], POINTER(c_int), 'CursorHidden' )),
 ]
 
