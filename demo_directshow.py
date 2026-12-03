@@ -1,0 +1,47 @@
+""" A minimal DirectShow video player """
+
+import os
+from winapp.mainwin import *
+from comtypes_min.lib.dshow import *
+
+main = MainWin(
+    window_title = 'DirectShow Player',
+    width = 854, height = 580,
+    h_brush = gdi32.GetStockObject(BLACK_BRUSH),
+    class_style = 0
+)
+
+filter_graph = CoCreateInstance(GUID(CLSID_FilterGraph), IFilterGraph, clsctx = CLSCTX_INPROC_SERVER)
+graph_builder = filter_graph.QueryInterface(IGraphBuilder)
+graph_builder.RenderFile(os.path.join(os.path.dirname(__file__), 'resources', 'big_buck_bunny_480p.avi'), None)
+
+media_control = filter_graph.QueryInterface(IMediaControl)
+
+try:
+    # If it's a video file
+    video_window = filter_graph.QueryInterface(IVideoWindow)
+    video_window.Owner = main.hwnd
+    video_window.WindowStyle = WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS
+
+    enum = filter_graph.EnumFilters()
+    while True:
+        filt, fetched = enum.Next(1)
+        if not fetched:
+            break
+        if str(filt.GetClassID()) == CLSID_VideoMixingRenderer:
+            aspect_control = filt.QueryInterface(IVMRAspectRatioControl)
+            aspect_control.SetAspectRatioMode(VMR_ARMODE_LETTER_BOX)
+            aspect_control.Release()
+            filt.Release()
+            break
+        filt.Release()
+
+    main.register_message_callback(WM_SIZE, lambda hwnd, wparam, lparam:
+        video_window.SetWindowPosition(0, 0, lparam & 0xFFFF, (lparam >> 16) & 0xFFFF))
+except:
+    # Maybe just audio or midi
+    pass
+
+media_control.Run()
+main.show()
+main.run()
