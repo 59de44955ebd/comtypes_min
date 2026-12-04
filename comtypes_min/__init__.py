@@ -1,23 +1,15 @@
+"""
+winapp.
+
+Simplified and reduced version of the comtypes package.
+"""
+
+__version__ = "0.1.0"
+__author__ = '59de44955ebd'
+
 import types
 import sys
 import os
-
-# comtypes version numbers follow semver (http://semver.org/) and PEP 440
-#__version__ = "1.1.9"
-
-#import logging
-#class NullHandler(logging.Handler):
-#    """A Handler that does nothing."""
-#    def emit(self, record):
-#        pass
-#
-#logger = logging.getLogger(__name__)
-#
-## Add a NULL handler to the comtypes logger.  This prevents getting a
-## message like this:
-##    No handlers could be found for logger "comtypes"
-## when logging is not configured and logger.error() is called.
-#logger.addHandler(NullHandler())
 
 from ctypes import *
 from _ctypes import COMError
