@@ -8,6 +8,7 @@ setup(
     author='59de44955ebd',
     packages=[
         'comtypes_min',
-        'comtypes_min/lib',
+        'comtypes_min._post_coinit',
+        'comtypes_min.lib',
     ],
 )

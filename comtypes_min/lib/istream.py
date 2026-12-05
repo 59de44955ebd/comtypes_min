@@ -1,5 +1,6 @@
 from ctypes import *
 from ctypes.wintypes import FILETIME, LARGE_INTEGER, ULARGE_INTEGER, LPCWSTR, DWORD
+
 from comtypes_min import IUnknown, COMMETHOD
 from comtypes_min.GUID import GUID
 
