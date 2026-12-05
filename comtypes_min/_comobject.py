@@ -130,48 +130,6 @@ _PostQuitMessage.argtypes = [INT]
 _PostQuitMessage.restype = None
 
 
-class LocalServer:
-    _queue: Optional[queue.Queue] = None
-
-    def run(self, classobjects: Sequence["hints.localserver.ClassFactory"]) -> None:
-        hr = _CoInitialize(None)
-        if hresult.RPC_E_CHANGED_MODE == hr:
-            # we're running in MTA: no message pump needed
-            _debug("Server running in MTA")
-            self.run_mta()
-        else:
-            # we're running in STA: need a message pump
-            _debug("Server running in STA")
-            if hr >= 0:
-                # we need a matching CoUninitialize() call for a successful
-                # CoInitialize().
-                _CoUninitialize()
-            self.run_sta()
-
-        for obj in classobjects:
-            obj._revoke_class()
-
-    def run_sta(self) -> None:
-        from comtypes import messageloop
-
-        messageloop.run()
-
-    def run_mta(self) -> None:
-        self._queue = queue.Queue()
-        self._queue.get()
-
-    def Lock(self) -> None:
-        _CoAddRefServerProcess()
-
-    def Unlock(self) -> None:
-        rc = _CoReleaseServerProcess()
-        if rc == 0:
-            if self._queue:
-                self._queue.put(42)
-            else:
-                _PostQuitMessage(0)
-
-
 class InprocServer:
     def __init__(self) -> None:
         self.locks = c_long(0)
@@ -198,7 +156,7 @@ class COMObject:
     _outgoing_interfaces_: ClassVar[list[type["hints.IDispatch"]]]
     _instances_: ClassVar[dict["COMObject", None]] = {}
     _reg_clsid_: ClassVar[GUID]
-    _reg_typelib_: ClassVar[tuple[str, int, int]]
+#    _reg_typelib_: ClassVar[tuple[str, int, int]]
     __typelib: "hints.ITypeLib"
     _com_pointers_: dict[GUID, "hints.LP_LP_Vtbl"]
     _dispimpl_: dict[tuple[comtypes_min.dispid, int], Callable[..., Any]]
@@ -234,20 +192,6 @@ class COMObject:
         #
         # Add these if they are not listed in _com_interfaces_.
         interfaces = tuple(self._com_interfaces_)
-#        if ISupportErrorInfo not in interfaces:
-#            interfaces += (ISupportErrorInfo,)
-        if hasattr(self, "_reg_typelib_"):
-            from comtypes.typeinfo import LoadRegTypeLib
-
-            self._COMObject__typelib = LoadRegTypeLib(*self._reg_typelib_)
-#            if hasattr(self, "_reg_clsid_"):
-#                if IProvideClassInfo not in interfaces:
-#                    interfaces += (IProvideClassInfo,)
-#                if (
-#                    hasattr(self, "_outgoing_interfaces_")
-#                    and IProvideClassInfo2 not in interfaces
-#                ):
-#                    interfaces += (IProvideClassInfo2,)
         if hasattr(self, "_reg_clsid_"):
             if IPersist not in interfaces:
                 interfaces += (IPersist,)
@@ -268,26 +212,7 @@ class COMObject:
 
     ################################################################
     # LocalServer / InprocServer stuff
-    __server__: _UnionT[None, InprocServer, LocalServer] = None
-
-    @staticmethod
-    def __run_inprocserver__() -> None:
-        if COMObject.__server__ is None:
-            COMObject.__server__ = InprocServer()
-        elif isinstance(COMObject.__server__, InprocServer):
-            pass
-        else:
-            raise RuntimeError("Wrong server type")
-
-    @staticmethod
-    def __run_localserver__(
-        classobjects: Sequence["hints.localserver.ClassFactory"],
-    ) -> None:
-        assert COMObject.__server__ is None
-        # XXX Decide whether we are in STA or MTA
-        server = COMObject.__server__ = LocalServer()
-        server.run(classobjects)
-        COMObject.__server__ = None
+    __server__ = None
 
     @staticmethod
     def __keep__(obj: "COMObject") -> None:
