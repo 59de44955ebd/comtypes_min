@@ -3,7 +3,7 @@
 from winapp.mainwin import *
 from comtypes_min.lib.taskbar import *
 
-main = MainWin(window_title='TaskBar Progress', width = 320, height = 320)
+main = MainWin(window_text='TaskBar Progress', width = 320, height = 320)
 
 main.prog = 0
 

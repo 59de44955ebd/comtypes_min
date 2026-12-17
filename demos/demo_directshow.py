@@ -5,7 +5,7 @@ from winapp.mainwin import *
 from comtypes_min.lib.dshow import *
 
 main = MainWin(
-    window_title = 'DirectShow Player',
+    window_text = 'DirectShow Player',
     width = 854, height = 580,
     h_brush = gdi32.GetStockObject(BLACK_BRUSH),
     class_style = 0

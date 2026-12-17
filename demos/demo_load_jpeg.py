@@ -5,7 +5,7 @@ from winapp.mainwin import *
 from winapp.controls.static import *
 from comtypes_min.lib.picture import *
 
-main = MainWin(width=512, height=512, window_title='Demo JPEG')
+main = MainWin(width=512, height=512, window_text='Demo JPEG')
 
 static = Static(
     main,
