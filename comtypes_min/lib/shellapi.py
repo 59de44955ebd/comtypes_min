@@ -1044,7 +1044,7 @@ if __name__ == '__main__':
 
     from winapp.mainwin import *
 
-    main = MainWin(window_title = 'MyExplorer', class_style = 0)
+    main = MainWin(window_text = 'MyExplorer', class_style = 0)
 
     browser = CoCreateInstance(GUID(CLSID_ExplorerBrowser), IExplorerBrowser, clsctx = CLSCTX_ALL)
     browser.SetOptions(EBO_SHOWFRAMES | EBO_NOWRAPPERWINDOW | EBO_NOPERSISTVIEWSTATE)

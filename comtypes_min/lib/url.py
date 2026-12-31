@@ -183,7 +183,7 @@ if __name__ == '__main__':
 
     windll.ole32.OleInitialize(0)
 
-    main = MainWin(window_title = 'Drag URL Demo', width = 320, height = 320)
+    main = MainWin(window_text = 'Drag URL Demo', width = 320, height = 320)
 
     main.register_message_callback(WM_LBUTTONDOWN,
         lambda *args: drop_url('https://google.com/', 'Google.url'))

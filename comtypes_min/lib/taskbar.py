@@ -32,7 +32,7 @@ taskbar = CoCreateInstance(GUID(CLSID_TaskbarList), ITaskBarList3, clsctx=CLSCTX
 if __name__ == '__main__':
     from winapp.mainwin import *
 
-    main = MainWin(window_title='TaskBar Progress')
+    main = MainWin(window_text='TaskBar Progress')
 
     main.prog = 0
 

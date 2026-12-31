@@ -2,7 +2,7 @@ from setuptools import setup
 
 setup(
     name='comtypes_min',
-    version='0.1.0',
+    version='0.2.0',
     description='Simplified and reduced version of the comtypes package',
     url='https://github.com/59de44955ebd/comtypes_min',
     author='59de44955ebd',
